@@ -100,6 +100,7 @@ void rewrite_and_assert_text_eq(BYTE *data, SIZE data_len, const char *expected)
          (const char *)output_bytes,
          output_len
    ));
+   free(output_bytes);
 }
 
 TEST(IonSymbolTable, WriterAppendsLocalSymbolsOnFlush) {
@@ -138,6 +139,8 @@ TEST(IonSymbolTable, WriterAppendsLocalSymbolsOnFlush) {
     ASSERT_NO_FATAL_FAILURE(rewrite_with_catalog(NULL, FALSE, written_bytes, written_len, &rewritten_bytes, &rewritten_len));
 
     assertStringsEqual("sym1 sym2 sym3 sym1 sym3 sym4 sym4", (char *)rewritten_bytes, rewritten_len);
+    free(written_bytes);
+    free(rewritten_bytes);
 }
 
 TEST_P(BinaryAndTextTest, WriterAppendsLocalSymbolsWithImportsOnFlush) {
@@ -238,6 +241,7 @@ TEST(IonSymbolTable, AppendingNoSymbolsDoesNotWriteSymbolTable) {
              written_len,
              "sym1 sym2 0"
     ));
+    free(written_bytes);
 }
 
 TEST(IonSymbolTable, SharedSymbolTableCanBelongToMultipleCatalogs) {
@@ -337,6 +341,7 @@ TEST_P(BinaryAndTextTest, ManuallyWritingSymbolTableStructIsRecognizedAsSymbolTa
              written_len,
              "sym1"
     ));
+    free(written_bytes);
 }
 
 TEST_P(BinaryAndTextTest, ManuallyWritingSymbolTableStructWithImportsIsRecognizedAsSymbolTable) {
@@ -399,6 +404,8 @@ TEST_P(BinaryAndTextTest, ManuallyWritingSymbolTableStructWithImportsIsRecognize
              (const char *)rewritten_bytes,
              rewritten_len
      );
+    free(written_bytes);
+    free(rewritten_bytes);
 }
 
 TEST_P(BinaryAndTextTest, ManuallyWritingSymbolTableStructWithImportsAndOpenContentIsRecognizedAsSymbolTable) {
@@ -540,6 +547,7 @@ TEST_P(BinaryAndTextTest, ManuallyWritingSymbolTableAfterAutomaticSymbolTableSuc
 
     ION_ASSERT_OK(ion_test_writer_get_bytes(writer, stream, &written_bytes, &written_len));
     ASSERT_NO_FATAL_FAILURE(rewrite_and_assert_text_eq(written_bytes, written_len, "sym1 sym2 sym3 sym4"));
+    free(written_bytes);
 }
 
 TEST_P(BinaryAndTextTest, ManuallyWritingSymbolTableWithDuplicateFieldsFails) {
@@ -592,6 +600,7 @@ TEST_P(BinaryAndTextTest, ManuallyWritingSymbolTableWithDuplicateFieldsFails) {
              written_len,
              "$ion_symbol_table::{imports:[{name:\"foo\",version:1,max_id:1}]} foo"
     ));
+    free(written_bytes);
 }
 
 TEST_P(BinaryAndTextTest, ManuallyWritingImportWithNoNameIsIgnored) {
@@ -633,6 +642,7 @@ TEST_P(BinaryAndTextTest, ManuallyWritingImportWithNoNameIsIgnored) {
              written_len,
              "foo"
     ));
+    free(written_bytes);
 }
 
 TEST_P(BinaryAndTextTest, ManuallyWritingAmbiguousImportFails) {
@@ -708,6 +718,7 @@ TEST_P(BinaryAndTextTest, ManuallyWriteSymbolTableAppendSucceeds) {
              written_len,
              "sym1 sym2 sym1 sym2 sym3 sym4"
     ));
+    free(written_bytes);
 }
 
 TEST_P(BinaryAndTextTest, ManuallyWriteSymbolTableAppendWithImportsSucceeds) {
@@ -765,6 +776,8 @@ TEST_P(BinaryAndTextTest, ManuallyWriteSymbolTableAppendWithImportsSucceeds) {
              (const char *)rewritten_bytes,
              rewritten_len
     );
+    free(written_bytes);
+    free(rewritten_bytes);
     ION_ASSERT_OK(ion_catalog_close(catalog)); // Closes the catalog and releases its tables.
     ION_ASSERT_OK(ion_writer_options_close_shared_imports(&writer_options));
 }
@@ -1147,6 +1160,7 @@ TEST_P(BinaryAndTextTest, WritingOutOfRangeSIDFails) {
 
     ION_ASSERT_OK(ion_test_writer_get_bytes(writer, stream, &written_bytes, &written_len));
     rewrite_and_assert_text_eq(written_bytes, written_len, "{sym1:name::sym1}");
+    free(written_bytes);
 }
 
 TEST(IonSymbolTable, SettingSharedSymbolTableMaxIdLargerThanLengthOfSymbolsExtendsWithUnknownSymbols) {
@@ -1252,6 +1266,8 @@ TEST_P(BinaryAndTextTest, WriterWithImportsListIncludesThoseImportsWithEveryNewL
             (char *)rewritten_bytes,
             rewritten_len
     );
+    free(written_bytes);
+    free(rewritten_bytes);
     ION_ASSERT_OK(ion_catalog_close(catalog)); // Closes the catalog and releases its tables.
     ION_ASSERT_OK(ion_writer_options_close_shared_imports(&writer_options));
 }
@@ -1370,6 +1386,8 @@ TEST_P(BinaryAndTextTest, WriteAnnotationsFromSidAndText) {
             (char *)rewritten_bytes,
             rewritten_len
     );
+    free(written_bytes);
+    free(rewritten_bytes);
 }
 
 TEST_P(BinaryAndTextTest, ReaderCorrectlySetsImportLocation) {
@@ -1724,6 +1742,7 @@ TEST_P(BinaryAndTextTest, AddImportedTablesFailsBelowTopLevel) {
 
     ION_ASSERT_OK(ion_test_writer_get_bytes(writer, stream, &written_bytes, &written_len));
     rewrite_and_assert_text_eq(written_bytes, written_len, "{}");
+    free(written_bytes);
 }
 
 TEST_P(BinaryAndTextTest, AddImportedTablesForcesFinishWhenNecessary) {
