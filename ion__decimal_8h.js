@@ -3,7 +3,6 @@ var ion__decimal_8h =
     [ "_ion_decimal", "struct__ion__decimal.html", null ],
     [ "ION_DECIMAL_STRLEN", "ion__decimal_8h.html#aa6a09b823db20793b7aa3b802581205f", null ],
     [ "ION_DECIMAL_TYPE", "ion__decimal_8h.html#a55aac7f45443d168a7e012f31e72983a", [
-      [ "ION_DECIMAL_TYPE_UNKNOWN", "ion__decimal_8h.html#a55aac7f45443d168a7e012f31e72983aadf919dec525ba81263b636b11dc674c2", null ],
       [ "ION_DECIMAL_TYPE_QUAD", "ion__decimal_8h.html#a55aac7f45443d168a7e012f31e72983aa5bea22b49b6b5db3a511a49bd2aec10f", null ],
       [ "ION_DECIMAL_TYPE_NUMBER", "ion__decimal_8h.html#a55aac7f45443d168a7e012f31e72983aa8e15c6a8969faa85d2cbaecbdf89c4a0", null ],
       [ "ION_DECIMAL_TYPE_NUMBER_OWNED", "ion__decimal_8h.html#a55aac7f45443d168a7e012f31e72983aab211f04b597f23377b3b6ace1072c3c1", null ]
