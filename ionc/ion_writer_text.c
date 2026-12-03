@@ -797,7 +797,7 @@ iERR _ion_writer_text_write_symbol_from_string(ION_WRITER *pwriter, ION_STRING *
     SIZE written;
     BOOL down_convert = ION_TEXT_WRITER_IS_JSON();
 
-    if (pwriter->depth == 0 && pwriter->annotation_count == 0 && pstr->value[0] == '$'
+    if (pwriter->depth == 0 && pwriter->annotation_count == 0 && pstr->length > 0 && pstr->value[0] == '$'
         && _ion_symbol_table_parse_version_marker(pstr, NULL, NULL)) {
         // The text $ion_<int>_<int> is reserved for the IVMs. This is a no-op.
         SUCCEED();
