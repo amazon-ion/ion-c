@@ -30,8 +30,9 @@ jobs:
       CFLAGS: ${{ matrix.compiler.cflags }}
       CXXFLAGS: ${{ matrix.compiler.cxxflags }}
       LDFLAGS: ${{ matrix.compiler.ldflags }}
-      UBSAN_OPTIONS: "print_stacktrace=1"
-      ASAN_OPTIONS: "halt_on_error=0"
+      # Fail the test step on the first sanitizer report
+      UBSAN_OPTIONS: "print_stacktrace=1:halt_on_error=1"
+      ASAN_OPTIONS: "halt_on_error=1"
       # Tell GHA to force the use of node16. This will only work while node16 exists in the GHA runners,
       # GitHub is moving to node20 (now default) and will eventually remove node16 entirely from the runner.
       ACTIONS_RUNNER_FORCE_ACTIONS_NODE_VERSION: node16
@@ -57,7 +58,7 @@ jobs:
       - name: Test Debug
         run: ./build/debug/test/all_tests
       - name: Build Release
-        env: 
+        env:
           CMAKE_FLAGS: -DIONC_BENCHMARKING_ENABLED=on
         run: ./build-release.sh
       - name: Test Release
@@ -94,8 +95,9 @@ jobs:
       CFLAGS: ${{ matrix.compiler.cflags }}
       CXXFLAGS: ${{ matrix.compiler.cxxflags }}
       LDFLAGS: ${{ matrix.compiler.ldflags }}
-      UBSAN_OPTIONS: "print_stacktrace=1"
-      ASAN_OPTIONS: "halt_on_error=0"
+      # Fail the test step on the first sanitizer report
+      UBSAN_OPTIONS: "print_stacktrace=1:halt_on_error=1"
+      ASAN_OPTIONS: "halt_on_error=1"
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4

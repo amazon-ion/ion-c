@@ -1365,7 +1365,7 @@ iERR _ion_symbol_table_parse_possible_symbol_identifier(ION_SYMBOL_TABLE *symtab
     ASSERT(name);
     ASSERT(symtab);
 
-    if (name->value[0] == '$' && name->length > 1) {
+    if (name->length > 1 && name->value[0] == '$') {
         sid = 0;
         for (ii=1; ii<name->length; ii++) {
             c = name->value[ii];

@@ -644,6 +644,7 @@ TEST(IonContainers, IncompleteContainerIsError) {
     ION_ASSERT_OK(ion_reader_step_in(reader));
     ION_ASSERT_FAIL(ion_reader_next(reader, &type));
     ION_ASSERT_FAIL(ion_reader_step_out(reader));
+    ION_ASSERT_OK(ion_reader_close(reader));
 
     ION_ASSERT_OK(ion_test_new_reader((BYTE*)"\xE0\x01\x00\xEA\xB2", 5, &reader));
     ION_ASSERT_OK(ion_reader_next(reader, &type));
@@ -651,6 +652,7 @@ TEST(IonContainers, IncompleteContainerIsError) {
     ION_ASSERT_OK(ion_reader_step_in(reader));
     ION_ASSERT_FAIL(ion_reader_next(reader, &type));
     ION_ASSERT_FAIL(ion_reader_step_out(reader));
+    ION_ASSERT_OK(ion_reader_close(reader));
 }
 
 // Simple test to ensure that if we supply a buffer size of 0 to ion_reader_read_lob_bytes, we don't assert. If the user

@@ -48,7 +48,7 @@ jobs:
       - name: Build PR Candidate
         run: |
           mkdir -p candidate/build/profiling && cd candidate/build/profiling
-          cmake -DCMAKE_BUILD_TYPE=Profiling -DIONC_BUILD_TESTS=OFF ../..
+          cmake -DCMAKE_BUILD_TYPE=Profiling -DIONC_BUILD_TESTS=OFF -DCMAKE_POLICY_VERSION_MINIMUM=3.5 ../..
           make clean && make IonCBench
 
       - name: Fetch PR Baseline
@@ -63,7 +63,7 @@ jobs:
       - name: Build PR Baseline
         run: |
           mkdir -p baseline/build/profiling && cd baseline/build/profiling
-          cmake -DCMAKE_BUILD_TYPE=Profiling -DIONC_BUILD_TESTS=OFF ../..
+          cmake -DCMAKE_BUILD_TYPE=Profiling -DIONC_BUILD_TESTS=OFF -DCMAKE_POLICY_VERSION_MINIMUM=3.5 ../..
           make clean && make IonCBench
 
       # This step runs benchmarks for the current ion-c repo.

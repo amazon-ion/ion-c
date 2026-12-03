@@ -102,6 +102,29 @@ TEST(IonTextSymbol, WriterWritesSymbolValueZero) {
     free(result);
 }
 
+TEST(IonTextSymbol, WriterWritesEmptySymbolValue) {
+    hWRITER writer = NULL;
+    ION_STREAM *ion_stream = NULL;
+    BYTE *result;
+    SIZE result_len;
+    ION_STRING empty_symbol;
+
+    // Point the empty text at the end of its allocation, as a caller copying exactly zero bytes would, so that a
+    // sanitizer flags any read of its (nonexistent) first byte.
+    BYTE *text = (BYTE *)malloc(1);
+    empty_symbol.value = text + 1;
+    empty_symbol.length = 0;
+
+    ION_ASSERT_OK(ion_test_new_writer(&writer, &ion_stream, FALSE));
+    ION_ASSERT_OK(ion_writer_write_symbol(writer, &empty_symbol));
+    ION_ASSERT_OK(ion_test_writer_get_bytes(writer, ion_stream, &result, &result_len));
+
+    assertStringsEqual("''", (char *)result, result_len);
+
+    free(result);
+    free(text);
+}
+
 TEST(IonTextSymbol, WriterWritesSymbolAnnotationZero) {
     hWRITER writer = NULL;
     ION_STREAM *ion_stream = NULL;
