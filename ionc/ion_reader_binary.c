@@ -393,7 +393,9 @@ iERR _ion_reader_binary_step_out(ION_READER *preader)
         }
     }
     else {
-        ASSERT(ION_COLLECTION_IS_EMPTY(&binary->_parent_stack));
+        // the reader has consumed bytes past the end this container declared,
+        // so the container's length and its contents disagree
+        FAILWITH(IERR_INVALID_BINARY);
     }
     binary->_state = S_BEFORE_TID;
     preader->_eof = FALSE;

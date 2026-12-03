@@ -655,6 +655,61 @@ TEST(IonContainers, IncompleteContainerIsError) {
     ION_ASSERT_OK(ion_reader_close(reader));
 }
 
+TEST(IonContainers, ContainerOverrunInStructFieldNameIsError) {
+    hREADER reader = NULL;
+    ION_TYPE type;
+
+    // (struct 2 bytes) inside (sexp 8 bytes): the field name VarUInt runs past the struct's end.
+    ION_ASSERT_OK(ion_test_new_reader((BYTE*)"\xE0\x01\x00\xEA\xC8\xD2\x00\x00\x00", 9, &reader));
+    ION_ASSERT_OK(ion_reader_next(reader, &type));
+    ASSERT_EQ(tid_SEXP, type);
+    ION_ASSERT_OK(ion_reader_step_in(reader));
+    ION_ASSERT_OK(ion_reader_next(reader, &type));
+    ASSERT_EQ(tid_STRUCT, type);
+    ION_ASSERT_OK(ion_reader_step_in(reader));
+    ION_ASSERT_FAIL(ion_reader_next(reader, &type));
+    ASSERT_EQ(IERR_INVALID_BINARY, ion_reader_step_out(reader));
+    ION_ASSERT_OK(ion_reader_close(reader));
+}
+
+TEST(IonContainers, ContainerOverrunInNestedListIsError) {
+    hREADER reader = NULL;
+    ION_TYPE type;
+
+    // (list 1 byte) inside (list 4 bytes): the 2-byte int is longer than the inner list. Every call
+    // up to step_out succeeds, so a caller that reads to the end of the container hits the overrun.
+    ION_ASSERT_OK(ion_test_new_reader((BYTE*)"\xE0\x01\x00\xEA\xB4\xB1\x21\x01\x0F", 9, &reader));
+    ION_ASSERT_OK(ion_reader_next(reader, &type));
+    ASSERT_EQ(tid_LIST, type);
+    ION_ASSERT_OK(ion_reader_step_in(reader));
+    ION_ASSERT_OK(ion_reader_next(reader, &type));
+    ASSERT_EQ(tid_LIST, type);
+    ION_ASSERT_OK(ion_reader_step_in(reader));
+    ION_ASSERT_OK(ion_reader_next(reader, &type));
+    ASSERT_EQ(tid_INT, type);
+    ION_ASSERT_OK(ion_reader_next(reader, &type));
+    ASSERT_EQ(tid_EOF, type);
+    ASSERT_EQ(IERR_INVALID_BINARY, ion_reader_step_out(reader));
+    ION_ASSERT_OK(ion_reader_close(reader));
+}
+
+TEST(IonContainers, ContainerOverrunInTopLevelListIsError) {
+    hREADER reader = NULL;
+    ION_TYPE type;
+
+    // (list 1 byte) at the top level: the 2-byte int is longer than the list.
+    ION_ASSERT_OK(ion_test_new_reader((BYTE*)"\xE0\x01\x00\xEA\xB1\x21\x01", 7, &reader));
+    ION_ASSERT_OK(ion_reader_next(reader, &type));
+    ASSERT_EQ(tid_LIST, type);
+    ION_ASSERT_OK(ion_reader_step_in(reader));
+    ION_ASSERT_OK(ion_reader_next(reader, &type));
+    ASSERT_EQ(tid_INT, type);
+    ION_ASSERT_OK(ion_reader_next(reader, &type));
+    ASSERT_EQ(tid_EOF, type);
+    ASSERT_EQ(IERR_INVALID_BINARY, ion_reader_step_out(reader));
+    ION_ASSERT_OK(ion_reader_close(reader));
+}
+
 // Simple test to ensure that if we supply a buffer size of 0 to ion_reader_read_lob_bytes, we don't assert. If the user
 // is reading values via the LOB size, and does not specifically handle 0-lengthed LOBs the reader shouldn't fail.
 TEST(IonBinaryBlob, CanReadZeroLength) {
