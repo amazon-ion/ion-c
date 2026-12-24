@@ -1732,6 +1732,10 @@ iERR _ion_stream_read_for_seek( ION_STREAM *stream, POSITION target_position )
                 }
                 FAILWITH(IERR_SEEK_ERROR);
             }
+            if (bytes_read == 0) {
+                // User-controlled streams and FILE streams report the end of the input as zero bytes.
+                FAILWITH(IERR_EOF);
+            }
 
             // update our two positions (buffer and file position)
             current_position += bytes_read;
