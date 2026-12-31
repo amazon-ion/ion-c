@@ -332,3 +332,17 @@ TEST(IonStream, SeekOnUserStreamReadsAllData) {
 
     ion_reader_close(reader);
 }
+
+TEST(IonStream, SkipPastEndOfUserStreamReportsError) {
+    // A symbol table whose "symbols" field declares an int of 12500 bytes, which are missing. The target of the skip
+    // is beyond the first page.
+    uint8_t ion_data[] = { 0xe0, 0x01, 0x00, 0xea, 0xe7, 0x81, 0x83, 0xd4, 0x87, 0x2e, 0x61, 0xd4 };
+    ION_READ_STATE state = { ion_data, sizeof(ion_data), 0, sizeof(ion_data), 0 };
+    hREADER reader;
+    ION_TYPE type = tid_none;
+
+    ION_ASSERT_OK(ion_reader_open_stream(&reader, &state, seek_on_userstream_handler, NULL));
+    ASSERT_EQ(IERR_EOF, ion_reader_next(reader, &type));
+    ASSERT_LE(state.num_calls, 5);
+    ion_reader_close(reader);
+}

@@ -2050,3 +2050,33 @@ TEST(IonSymbolTable, CanBeRemovedFromCatalog) {
 
     ION_ASSERT_OK(ion_catalog_close(catalog));
 }
+
+void test_symbol_identifier_out_of_int32_range(const char *ion_text) {
+    hREADER reader;
+    ION_TYPE type;
+    ION_STRING field_name;
+    iERR err;
+
+    ION_ASSERT_OK(ion_test_new_text_reader(ion_text, &reader));
+    err = ion_reader_next(reader, &type);
+    if (err == IERR_OK && type == tid_STRUCT) {
+        ION_ASSERT_OK(ion_reader_step_in(reader));
+        err = ion_reader_next(reader, &type);
+        if (err == IERR_OK) err = ion_reader_get_field_name(reader, &field_name);
+    }
+    else if (err == IERR_OK) {
+        err = ion_reader_read_string(reader, &field_name);
+    }
+    ASSERT_EQ(IERR_INVALID_SYMBOL, err);
+    ion_reader_close(reader);
+}
+
+TEST(IonSymbolTable, TextReaderRejectsSymbolIdentifiersOutOfInt32Range) {
+    test_symbol_identifier_out_of_int32_range("$2147483647"); // INT32_MAX, not in the symbol table
+    test_symbol_identifier_out_of_int32_range("$2147483648");
+    test_symbol_identifier_out_of_int32_range("$2367789000");
+    test_symbol_identifier_out_of_int32_range("$4294967306"); // 2^32 + 10
+    test_symbol_identifier_out_of_int32_range("{$2367789000:1}");
+    test_symbol_identifier_out_of_int32_range("{\"$2367789000\":1}");
+    test_symbol_identifier_out_of_int32_range("$2367789000::1");
+}

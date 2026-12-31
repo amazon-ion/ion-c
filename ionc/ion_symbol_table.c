@@ -1373,8 +1373,12 @@ iERR _ion_symbol_table_parse_possible_symbol_identifier(ION_SYMBOL_TABLE *symtab
                 sid = UNKNOWN_SID;
                 goto done;
             }
-            sid *= 10;
-            sid += c - '0';
+            c -= '0';
+            if (sid > (INT32_MAX - c) / 10) {
+                // A SID is an int32. A larger number cannot be the ID of any symbol.
+                FAILWITH(IERR_INVALID_SYMBOL);
+            }
+            sid = sid * 10 + c;
         }
         is_symbol_identifier = TRUE;
         if (sid == 0 || sid > symtab->max_id) {
